@@ -27,6 +27,17 @@ test.each([
 });
 
 test.each([
+  ["a Claude Code lead", { "x-claude-code-session-id": "s1" }, anthropic.lead],
+  ["a Codex lead", { "session-id": "s1", "thread-id": "s1" }, openai.lead],
+])("%s asking for the motty under its author's handle is answered by its family's lead model", async (_who, headers, by) => {
+  const models = fake(on(by, "orders.ts lists orders"));
+
+  const { answer } = await run(fleet, { text: "Read orders.ts", model: "acme/fleet", headers }, { models: [models] });
+
+  expect(await answer.text()).toBe("orders.ts lists orders");
+});
+
+test.each([
   [
     "a Claude Code subagent",
     { "x-claude-code-session-id": "s1", "x-claude-code-agent-id": "a1b2c3d4" },
