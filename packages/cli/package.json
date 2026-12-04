@@ -1,0 +1,35 @@
+{
+  "name": "@mottyjs/cli",
+  "version": "0.3.0",
+  "description": "The motty command: creates a motty, builds its bundle and deploys it to the Motty Hub.",
+  "keywords": [
+    "motty",
+    "llm",
+    "gateway",
+    "cli",
+    "deploy",
+    "bun"
+  ],
+  "license": "Apache-2.0",
+  "author": "Skrrt LLC",
+  "homepage": "https://github.com/motty-sh/motty-sdk/tree/main/packages/cli#readme",
+  "bugs": "https://github.com/motty-sh/motty-sdk/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/motty-sh/motty-sdk.git",
+    "directory": "packages/cli"
+  },
+  "type": "module",
+  "engines": {
+    "bun": ">=1.4.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "src"
+  ],
+  "bin": {
+    "motty": "./src/cli.ts"
+  }
+}

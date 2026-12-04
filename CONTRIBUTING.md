@@ -55,8 +55,8 @@ core's own plan goes into [CORE.md](CORE.md) the same way.
   `bun run bump X.Y.Z`, which also writes the SDK's version constant and brings the lockfile
   along. A package is packed with the versions the lockfile records, so a lockfile left behind
   fails the checks.
-- Packing a package builds its JavaScript and declarations first, with `bun run build`. Neither
-  is committed.
+- Packing a package with entries builds its JavaScript and declarations first, with
+  `bun run build`. Neither is committed. The command line package ships its sources alone.
 - A release is an annotated `vX.Y.Z` tag on `main`, or `vX.Y.Z-rc.N` for a pre-release. A tag is
   never moved. The release workflow refuses a tag that is lightweight or of neither form.
 - Pushing the tag runs the checks on it and packs the packages once. After a maintainer approves,

@@ -99,7 +99,7 @@ jobs:
             *-rc.*) tag=next ;;
             *) tag=latest ;;
           esac
-          order='core store decision auth settings test serve adapters'
+          order='core store decision auth settings test serve adapters cli'
           set -- tarballs/*.tgz
           if [ "$#" -ne "$(echo "$order" | wc -w)" ]; then
             echo "::error::The tarballs are not the packages in the publishing order"

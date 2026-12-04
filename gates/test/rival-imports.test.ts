@@ -6,9 +6,9 @@ const root = `${import.meta.dir}/../..`;
 
 async function imported(path: string) {
   const transpiler = new Bun.Transpiler({ loader: 'tsx' });
-  return transpiler
-    .scanImports(await Bun.file(`${root}/${path}`).text())
-    .map(({ path: name }) => name);
+  // The scanner refuses the hashbang a bin starts with.
+  const text = (await Bun.file(`${root}/${path}`).text()).replace(/^#!.*/, '');
+  return transpiler.scanImports(text).map(({ path: name }) => name);
 }
 
 // What a rival's program imports and motty's own does not is the rival:
