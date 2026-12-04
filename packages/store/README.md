@@ -38,5 +38,5 @@ export async function remember(request: ChatRequest, tier: Tier): Promise<void> 
 ```
 
 The SDK as a whole is described in the
-[root README](https://github.com/skrrt-sh/motty-sdk#readme), and the reasons behind its design in
-[ARCHITECTURE.md](https://github.com/skrrt-sh/motty-sdk/blob/main/ARCHITECTURE.md).
+[root README](https://github.com/motty-sh/motty-sdk#readme), and the reasons behind its design in
+[ARCHITECTURE.md](https://github.com/motty-sh/motty-sdk/blob/main/ARCHITECTURE.md).

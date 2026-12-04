@@ -12,11 +12,11 @@
   ],
   "license": "Apache-2.0",
   "author": "Skrrt LLC",
-  "homepage": "https://github.com/skrrt-sh/motty-sdk/tree/main/packages/settings#readme",
-  "bugs": "https://github.com/skrrt-sh/motty-sdk/issues",
+  "homepage": "https://github.com/motty-sh/motty-sdk/tree/main/packages/settings#readme",
+  "bugs": "https://github.com/motty-sh/motty-sdk/issues",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/skrrt-sh/motty-sdk.git",
+    "url": "git+https://github.com/motty-sh/motty-sdk.git",
     "directory": "packages/settings"
   },
   "type": "module",
