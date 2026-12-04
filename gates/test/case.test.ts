@@ -147,7 +147,8 @@ async function entries(folder: string) {
   const paths: { [name: string]: string[] } = {};
   const files: string[] = [];
   for await (const manifest of new Glob('packages/*/package.json').scan(root)) {
-    const { name, exports: listed } = await Bun.file(
+    // The command line package has a bin and no entry.
+    const { name, exports: listed = {} } = await Bun.file(
       join(root, manifest),
     ).json();
     const [, folderName = ''] = manifest.split('/');

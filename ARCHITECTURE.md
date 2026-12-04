@@ -1911,9 +1911,10 @@ export default serve(coder, ({ OPENAI_KEY, ANTHROPIC_KEY, TYPESAFE_KEY, REDIS_UR
 | `@mottyjs/test` | Test kit | `run`, `fake`, `on`, `memory`, `Unscripted` |
 | `@mottyjs/serve` | Host side | `serve(motty, options)`, `mount(motty, options)` and the three codecs. Never in a bundle |
 | `@mottyjs/adapters/*` | Host side | Model providers (`openai`, `anthropic`, `openrouter`, `deepseek`, `moonshot`, `zai`, `dashscope`, `minimax`, `groq`, `mistral`, `together`, `fireworks`, `ollama`, `local`, `typesafe`), storage (`redis`), auth (`jwt`) |
+| `@mottyjs/cli` | Command | `motty init`, `motty build`, `motty deploy`. Never in a bundle |
 
-- **One package per row, all under the npm org `@mottyjs`.** Only the core has no dependencies,
-  and plugins compile into the motty's bundle.
+- **One package per row, all under the npm org `@mottyjs`.** Only the core and the command have
+  no dependencies, and plugins compile into the motty's bundle.
 
 - **The bundle is one JavaScript file whose default export is the motty,** built reproducibly.
 - **The bundle is not minified, and a script in the package's manifest builds it** into a `dist`
@@ -1922,7 +1923,24 @@ export default serve(coder, ({ OPENAI_KEY, ANTHROPIC_KEY, TYPESAFE_KEY, REDIS_UR
   stack named no function; it saved a seventh of the compressed size and no measurable load
   time. Rejected: removing whitespace only, which keeps names and loses lines; a source map,
   five times the bundle and holding the author's sources.
-  Also rejected: a build file in every package, a second place for what the CLI will own.
+  Also rejected: a build file in every package, a second place for what the command owns.
+- **`motty build` bundles as the Hub's docs do:** for Node, with no source condition, and fails
+  when the default export of the built file has no mark. Cause: a bundle built that way from the
+  published packages is the one the Hub is proven to load, and the source condition exists only
+  inside this workspace. Rejected: checking the source and not the file that ships.
+- **The command is TypeScript run by Bun, with no dependency, and ships its sources alone.** It
+  knows a motty by the mark's registry symbol. Rejected: depending on the core for that one
+  check, and compiling a package no bundler reads.
+- **`motty init` pins the SDK packages exactly at the command's own version,** read from its
+  manifest, which the bump script writes with every other. Rejected: a caret range, which lets a
+  starter's packages drift apart from the ones it was written for.
+- **The starter calls one provider:** OpenAI's `gpt-6-luna` for a question without tools and
+  `gpt-6.1-sol` for the rest, both served on the Hub. Cause: one key to run it on one's own
+  machine. Rejected: the two providers of the quick start, two keys before its server starts.
+- **The deploy token is read only from `MOTTY_DEPLOY_TOKEN`,** which Bun also reads from `.env`,
+  and is never printed. Rejected: a flag, which lands in shell history.
+- **A deploy checks the name with the Hub's rule before it uploads,** and shows any refusal as
+  the Hub's message and code. The rest is the Hub's to check.
 - **The SDK runs on Bun and Cloudflare Workers, and nowhere else; `serve` and the Redis adapter
   stay Bun's.** `mount` is web-standard and is a Worker's default export; `serve` starts Bun's
   server, and the Redis adapter is Bun's own client. A motty's own code uses web-standard APIs and
@@ -1931,7 +1949,8 @@ export default serve(coder, ({ OPENAI_KEY, ANTHROPIC_KEY, TYPESAFE_KEY, REDIS_UR
   Node, while every claim of a runtime costs a gate, a CI step and code kept for it alone.
   Rejected: Node 22 and later, and Deno, which the SDK ran on until this decision; a Node adapter
   package.
-- **A published package holds its sources, compiled JavaScript, and declaration files.** Bun runs
+- **A published package with entries holds its sources, compiled JavaScript, and declaration
+  files.** Bun runs
   the sources through the `bun` condition; a Workers bundler runs the JavaScript; a consumer's
   compiler reads only the declarations. Cause: a compiler checks every source it is led to under
   the consumer's own flags, and skipping library checks skips declaration files only. Measured on
@@ -2011,4 +2030,3 @@ folder, one file each; a modules folder, one folder each; a test folder; an eval
 - A price list: prices are the host's, stated as a function or counted by the Hub. The SDK
   counts tokens and latency, and carries the cost a host or an upstream gives.
 - Performance and execution-time limits: defined by the Hub.
-- A CLI: later. Until then the bundle is made with Bun's bundler.

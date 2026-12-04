@@ -63,7 +63,18 @@ Each example has a README that follows one request through it.
 
 ## Quick start
 
-A motty needs the core. Its host needs `serve` and the adapters, and its tests need the test kit:
+The `motty` command writes a starter, a small motty with a serve file and a test, and deploys it
+to the Hub:
+
+```sh
+bunx @mottyjs/cli init my-motty
+cd my-motty
+bun install
+bun run deploy
+```
+
+By hand, a motty needs the core. Its host needs `serve` and the adapters, and its tests need the
+test kit:
 
 ```sh
 bun add @mottyjs/core @mottyjs/serve @mottyjs/adapters
@@ -193,6 +204,10 @@ and go as low as a provider's own options on one call, or your own adapter, auth
   request to your motty is yours. Paying earnings out is not open yet.
 - **No server to run.** You deploy a build, never your source. The Hub runs it, calls the base
   models with its own keys, counts the tokens and bills the caller.
+- **Three commands to publish.** `motty init` writes a starter, `motty build` bundles it as the
+  Hub takes it and `motty deploy` uploads it with a deploy token from
+  [motty.sh/deploy-tokens](https://motty.sh/deploy-tokens). The first deploy is a draft, which you
+  list at [motty.sh/my-motties](https://motty.sh/my-motties).
 - **One key for callers.** A caller tops up one balance and calls any motty as `author/name`
   from an OpenAI- or Anthropic-compatible client, paying for the tokens used.
 
@@ -219,8 +234,9 @@ and go as low as a provider's own options on one call, or your own adapter, auth
 | [`@mottyjs/test`](packages/test) | Test kit | Scripted models, in-memory storage, `run` |
 | [`@mottyjs/serve`](packages/serve) | Host side | `serve`, `mount` and the three wire APIs. Never in a bundle |
 | [`@mottyjs/adapters`](packages/adapters) | Host side | Model providers, Redis and Durable Object storage, and auth by `jwt`, `bearer` or the host's own object with a `verify` function |
+| [`@mottyjs/cli`](packages/cli) | Command | `motty init`, `motty build` and `motty deploy` to the Hub |
 
-Only the core has no dependencies. Plugins compile into the motty's bundle, and the host side
+Only the core and the command have no dependencies. Plugins compile into the motty's bundle, and the host side
 never does. The reasons behind the design, and what was rejected, are in
 [ARCHITECTURE.md](ARCHITECTURE.md). The core's own plan is in [CORE.md](CORE.md).
 

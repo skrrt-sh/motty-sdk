@@ -101,6 +101,13 @@
         "@mottyjs/core": "workspace:*",
       },
     },
+    "packages/cli": {
+      "name": "@mottyjs/cli",
+      "version": "0.3.0",
+      "bin": {
+        "motty": "./src/cli.ts",
+      },
+    },
     "packages/core": {
       "name": "@mottyjs/core",
       "version": "0.3.0",
@@ -250,6 +257,8 @@
     "@mottyjs/adapters": ["@mottyjs/adapters@workspace:packages/adapters"],
 
     "@mottyjs/auth": ["@mottyjs/auth@workspace:packages/auth"],
+
+    "@mottyjs/cli": ["@mottyjs/cli@workspace:packages/cli"],
 
     "@mottyjs/core": ["@mottyjs/core@workspace:packages/core"],
 

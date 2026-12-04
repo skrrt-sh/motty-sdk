@@ -13,16 +13,19 @@ const packed: {
   manifest: string;
 }[] = [];
 
+// The command line package has a bin and no entry.
 const entries = z.object({
-  exports: z.record(
-    z.string(),
-    z.object({
-      types: z.string(),
-      bun: z.string().optional(),
-      workerd: z.string().optional(),
-      default: z.string().optional(),
-    }),
-  ),
+  exports: z
+    .record(
+      z.string(),
+      z.object({
+        types: z.string(),
+        bun: z.string().optional(),
+        workerd: z.string().optional(),
+        default: z.string().optional(),
+      }),
+    )
+    .default({}),
 });
 
 let folder = '';
@@ -92,10 +95,11 @@ afterAll(async () => {
   await rm(folder, { recursive: true, force: true });
 });
 
-test('all eight packages are packed', () => {
+test('all nine packages are packed', () => {
   expect(packed.map(({ name }) => name)).toEqual([
     'mottyjs-adapters',
     'mottyjs-auth',
+    'mottyjs-cli',
     'mottyjs-core',
     'mottyjs-decision',
     'mottyjs-serve',

@@ -231,5 +231,5 @@ documents; `mistral`, `together` and `fireworks` have a live test that runs once
 key is set.
 
 The SDK as a whole is described in the
-[root README](https://github.com/skrrt-sh/motty-sdk#readme), and the reasons behind its design in
-[ARCHITECTURE.md](https://github.com/skrrt-sh/motty-sdk/blob/main/ARCHITECTURE.md).
+[root README](https://github.com/motty-sh/motty-sdk#readme), and the reasons behind its design in
+[ARCHITECTURE.md](https://github.com/motty-sh/motty-sdk/blob/main/ARCHITECTURE.md).
