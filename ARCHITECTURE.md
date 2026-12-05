@@ -1941,6 +1941,12 @@ export default serve(coder, ({ OPENAI_KEY, ANTHROPIC_KEY, TYPESAFE_KEY, REDIS_UR
   printed. Login gets a deploy token, not a website session, through a browser approval with a
   code to compare, and keeps it in a file only the user can read. Rejected: a flag, which lands in
   shell history; a session, which could spend credits.
+- **Each install names its token after the host and a random tag kept beside the credentials,**
+  and the Hub replaces a live token of the same name. Cause: two computers with one host name
+  would revoke each other's token. Rejected: the bare host name.
+- **The docs say `bun motty login`, which runs the project's own command.** Rejected:
+  `bun run login`, which runs the system's `login` in a folder without the script, as any
+  project from 0.3; and `bunx motty`, a name on npm the SDK does not hold.
 - **A deploy checks the name with the Hub's rule before it uploads,** and shows any refusal as
   the Hub's message and code. The rest is the Hub's to check.
 - **The SDK runs on Bun and Cloudflare Workers, and nowhere else; `serve` and the Redis adapter

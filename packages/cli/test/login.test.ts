@@ -1,6 +1,8 @@
 import { afterAll, beforeEach, expect, spyOn, test } from 'bun:test';
 import { chmod, stat } from 'node:fs/promises';
+import { hostname } from 'node:os';
 import { join } from 'node:path';
+import { machineName } from '../src/credentials.ts';
 import { login } from '../src/login.ts';
 import { cleanUp, folder, motty, signedIn } from './project.ts';
 
@@ -175,7 +177,7 @@ test.each([
   [
     'expired on the Hub',
     refuse(400, 'expired_token'),
-    'The code expired. Run motty login again.',
+    'The code expired. Run bun motty login again.',
   ],
   [
     'refused as an invalid grant',
@@ -224,7 +226,7 @@ test('a code that runs out of time while polling, slow_down counted in, expires 
 
   const { error, waits, file } = await signIn();
 
-  expect(error).toBe('The code expired. Run motty login again.');
+  expect(error).toBe('The code expired. Run bun motty login again.');
   expect(waits).toEqual([5000]);
   expect(await Bun.file(file).exists()).toBe(false);
 });
@@ -250,6 +252,45 @@ test('motty login with a Hub that cannot be reached is told, and fails', async (
     1,
     expect.stringContaining('Could not reach the Hub at http://127.0.0.1:1: '),
   ]);
+});
+
+test('an install is named after the host and a tag it keeps, so a login replaces only its own token', async () => {
+  const file = join(await folder(), 'motty', 'credentials.json');
+  const name = await machineName(' ada-laptop ', file);
+
+  expect(name).toMatch(/^ada-laptop-[0-9a-f]{4}$/);
+  expect(await machineName('ada-laptop', file)).toBe(name);
+  expect(await machineName('m'.repeat(45), file)).toBe(
+    `${'m'.repeat(31)}-${name.slice(-4)}`,
+  );
+  expect(await machineName('  ', file)).toBe(name.slice(-4));
+
+  await Bun.write(join(file, '..', 'machine'), 'not a tag\n');
+  expect(await machineName('ada-laptop', file)).toMatch(
+    /^ada-laptop-[0-9a-f]{4}$/,
+  );
+});
+
+test('motty login sends the install’s name, and keeps it after a logout', async () => {
+  started = refuse(429, 'rate_limited');
+  const config = await folder();
+  const run = () =>
+    motty(['login'], config, {
+      MOTTY_APP_ORIGIN: origin,
+      XDG_CONFIG_HOME: config,
+    });
+
+  await run();
+  await motty(['logout'], config, { XDG_CONFIG_HOME: config });
+  await run();
+
+  const machines = requests.map(
+    (sent) => (sent.body as { machine: string }).machine,
+  );
+  expect(machines).toHaveLength(2);
+  expect(machines[0]).toMatch(/-[0-9a-f]{4}$/);
+  expect(machines[0]?.startsWith(hostname().trim().slice(0, 31))).toBe(true);
+  expect(machines[1]).toBe(machines[0]);
 });
 
 const saved = { token, handle: 'ada', name: 'ada-laptop' };

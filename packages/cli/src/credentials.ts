@@ -1,4 +1,5 @@
-import { mkdir, open, readFile, rm } from 'node:fs/promises';
+import { randomBytes } from 'node:crypto';
+import { mkdir, open, readFile, rm, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { json } from './hub.ts';
@@ -44,7 +45,7 @@ export async function readCredentials(
   const saved = credentials(json(text));
   if (saved === undefined) {
     throw new Error(
-      `${file} is not a saved sign-in. Run motty login to sign in again.`,
+      `${file} is not a saved sign-in. Run bun motty login to sign in again.`,
     );
   }
   return saved;
@@ -67,4 +68,26 @@ export async function saveCredentials(
 
 export async function forgetCredentials(file: string): Promise<void> {
   await rm(file, { force: true });
+}
+
+// The Hub names the token `cli-` and the machine, in at most 40 characters, so the tag that ends
+// the name always fits.
+const MACHINE_MAX = 36;
+const TAG = /^[0-9a-f]{4}$/;
+
+/**
+ * This install's name on the Hub: the host name and a tag kept beside the credentials file. A
+ * login replaces the token of the same name, so two computers with one host name keep one each.
+ * Logging out keeps the tag, and the next login here takes the same name.
+ */
+export async function machineName(host: string, file: string): Promise<string> {
+  const tagFile = join(dirname(file), 'machine');
+  let tag = (await readFile(tagFile, 'utf8').catch(() => '')).trim();
+  if (!TAG.test(tag)) {
+    tag = randomBytes(2).toString('hex');
+    await mkdir(dirname(file), { recursive: true, mode: 0o700 });
+    await writeFile(tagFile, `${tag}\n`);
+  }
+  const name = host.trim().slice(0, MACHINE_MAX - tag.length - 1);
+  return name ? `${name}-${tag}` : tag;
 }
