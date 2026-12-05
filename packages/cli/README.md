@@ -7,6 +7,7 @@ to the [Hub](https://motty.sh). It runs on Bun.
 bunx @mottyjs/cli init my-motty
 cd my-motty
 bun install
+bunx motty login
 bun run deploy
 ```
 
@@ -18,10 +19,16 @@ bun run deploy
   over the 5 MiB the Hub takes.
 - **`motty deploy [name]`** builds, then uploads `dist/motty.js` as `name`, by default the package
   name without its scope. `--no-build` uploads the bundle as it is.
+- **`motty login`** signs you in in the browser and saves a deploy token for this machine in
+  `~/.config/motty/credentials.json`, or under `XDG_CONFIG_HOME`, readable by you alone.
+- **`motty logout`** revokes that token on the Hub and deletes it.
 
-The deploy token is read from `MOTTY_DEPLOY_TOKEN`, never from a flag, and Bun reads it from `.env`
-too. Create one at [motty.sh/deploy-tokens](https://motty.sh/deploy-tokens). The Hub's API is
-`https://api.motty.sh`, or `MOTTY_API_ORIGIN`, or `--api`.
+A deploy takes its token from `MOTTY_DEPLOY_TOKEN` when it is set, else from `motty login`, and
+never from a flag. Bun reads `MOTTY_DEPLOY_TOKEN` from `.env` too. On your own machine run
+`bunx motty login` once. For CI set `MOTTY_DEPLOY_TOKEN` to a token from
+[motty.sh/deploy-tokens](https://motty.sh/deploy-tokens). The Hub is `https://motty.sh`, or
+`MOTTY_APP_ORIGIN`, or `--app`, and its API `https://api.motty.sh`, or `MOTTY_API_ORIGIN`, or
+`--api`.
 
 The first deploy under a name makes a draft. Write its listing, set a markup and list it at
 [motty.sh/my-motties](https://motty.sh/my-motties).

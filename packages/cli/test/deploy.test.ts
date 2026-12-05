@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, expect, test } from 'bun:test';
 import { join } from 'node:path';
-import { cleanUp, folder, motty, starter } from './project.ts';
+import { cleanUp, folder, motty, signedIn, starter } from './project.ts';
 
 const token = `md_${'ab'.repeat(24)}`;
 
@@ -150,17 +150,69 @@ test.each([
   expect(uploads).toEqual([]);
 });
 
-test('with no token nothing is uploaded, and the author is told where to get one', async () => {
+test('with no token and no sign-in nothing is uploaded, and the author is told to sign in or set one', async () => {
   const { code, err } = await motty(['deploy', '--no-build'], await built(), {
     MOTTY_API_ORIGIN: origin,
   });
 
   expect([code, err]).toEqual([
     1,
-    expect.stringContaining('https://motty.sh/deploy-tokens'),
+    'Run motty login, or set MOTTY_DEPLOY_TOKEN for CI.\n',
   ]);
   expect(uploads).toEqual([]);
 });
+
+const saved = {
+  token: `md_${'cd'.repeat(24)}`,
+  handle: 'ada',
+  name: 'ada-laptop',
+};
+
+test('a token in the environment wins over the saved sign-in', async () => {
+  const { code } = await motty(['deploy', '--no-build'], await built(), {
+    ...env,
+    XDG_CONFIG_HOME: await signedIn(saved),
+  });
+
+  expect(code).toBe(0);
+  expect(uploads.map(({ authorization }) => authorization)).toEqual([
+    `Bearer ${token}`,
+  ]);
+});
+
+test('with no token in the environment the saved sign-in deploys', async () => {
+  const { code } = await motty(['deploy', '--no-build'], await built(), {
+    MOTTY_API_ORIGIN: origin,
+    XDG_CONFIG_HOME: await signedIn(saved),
+  });
+
+  expect(code).toBe(0);
+  expect(uploads.map(({ authorization }) => authorization)).toEqual([
+    `Bearer ${saved.token}`,
+  ]);
+});
+
+test.each([
+  ['deploy_token_revoked', '\nRun motty login to sign in again.'],
+  ['deploy_token_unknown', '\nRun motty login to sign in again.'],
+  ['bundle_too_large', ''],
+])(
+  'a saved token refused with %s is told with the Hub message and code, and a hint to sign in again only when the token is dead',
+  async (code, hint) => {
+    answer = () =>
+      Response.json({ error: { message: 'No.', code } }, { status: 401 });
+
+    const ran = await motty(['deploy', '--no-build'], await built(), {
+      MOTTY_API_ORIGIN: origin,
+      XDG_CONFIG_HOME: await signedIn(saved),
+    });
+
+    expect([ran.code, ran.err]).toEqual([
+      1,
+      `The Hub refused the deploy: No. (${code})${hint}\n`,
+    ]);
+  },
+);
 
 test('with no bundle and --no-build nothing is uploaded, and the author is told to build', async () => {
   const project = await built();

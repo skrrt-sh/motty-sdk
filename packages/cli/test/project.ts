@@ -14,7 +14,7 @@ export async function folder() {
   return path;
 }
 
-// The user's own token or Hub must never reach a test.
+// The user's own token, sign-in or Hub must never reach a test.
 const { PATH, HOME, TMPDIR } = Bun.env;
 
 export async function motty(
@@ -24,7 +24,7 @@ export async function motty(
 ) {
   const ran = await $`${process.execPath} ${cli} ${args}`
     .cwd(cwd)
-    .env({ PATH, HOME, TMPDIR, ...env })
+    .env({ PATH, HOME, TMPDIR, XDG_CONFIG_HOME: await folder(), ...env })
     .nothrow()
     .quiet();
   return {
@@ -87,4 +87,18 @@ export async function starter() {
   await motty(['init', project], tmpdir());
   await install(project);
   return project;
+}
+
+// A config folder holding the sign-in motty login saves.
+export async function signedIn(saved: {
+  token: string;
+  handle: string;
+  name: string;
+}) {
+  const config = await folder();
+  await Bun.write(
+    join(config, 'motty', 'credentials.json'),
+    JSON.stringify(saved),
+  );
+  return config;
 }

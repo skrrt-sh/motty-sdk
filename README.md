@@ -204,8 +204,8 @@ and go as low as a provider's own options on one call, or your own adapter, auth
   request to your motty is yours. Paying earnings out is not open yet.
 - **No server to run.** You deploy a build, never your source. The Hub runs it, calls the base
   models with its own keys, counts the tokens and bills the caller.
-- **Three commands to publish.** `motty init` writes a starter, `motty build` bundles it as the
-  Hub takes it and `motty deploy` uploads it with a deploy token from
+- **Three commands to publish.** `motty init` writes a starter, `motty login` signs you in in the
+  browser and `motty deploy` builds and uploads it. CI deploys with a token from
   [motty.sh/deploy-tokens](https://motty.sh/deploy-tokens). The first deploy is a draft, which you
   list at [motty.sh/my-motties](https://motty.sh/my-motties).
 - **One key for callers.** A caller tops up one balance and calls any motty as `author/name`
