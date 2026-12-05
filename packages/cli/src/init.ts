@@ -24,7 +24,7 @@ export async function init(folder: string): Promise<void> {
   for (const [path, text] of Object.entries(starter(name, version))) {
     await Bun.write(join(folder, path), text);
   }
-  const steps = ['bun install', 'bun test', 'bun run deploy'];
+  const steps = ['bun install', 'bun test', 'bun run login', 'bun run deploy'];
   if (resolve(folder) !== process.cwd()) steps.unshift(`cd ${folder}`);
   console.log(
     `Created the motty ${name}. Next:\n\n${steps.map((step) => `  ${step}`).join('\n')}`,

@@ -1937,8 +1937,10 @@ export default serve(coder, ({ OPENAI_KEY, ANTHROPIC_KEY, TYPESAFE_KEY, REDIS_UR
 - **The starter calls one provider:** OpenAI's `gpt-6-luna` for a question without tools and
   `gpt-6.1-sol` for the rest, both served on the Hub. Cause: one key to run it on one's own
   machine. Rejected: the two providers of the quick start, two keys before its server starts.
-- **The deploy token is read only from `MOTTY_DEPLOY_TOKEN`,** which Bun also reads from `.env`,
-  and is never printed. Rejected: a flag, which lands in shell history.
+- **The deploy token is `MOTTY_DEPLOY_TOKEN`, else the one `motty login` saved,** and is never
+  printed. Login gets a deploy token, not a website session, through a browser approval with a
+  code to compare, and keeps it in a file only the user can read. Rejected: a flag, which lands in
+  shell history; a session, which could spend credits.
 - **A deploy checks the name with the Hub's rule before it uploads,** and shows any refusal as
   the Hub's message and code. The rest is the Hub's to check.
 - **The SDK runs on Bun and Cloudflare Workers, and nowhere else; `serve` and the Redis adapter
