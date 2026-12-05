@@ -157,7 +157,7 @@ test('with no token and no sign-in nothing is uploaded, and the author is told t
 
   expect([code, err]).toEqual([
     1,
-    'Run motty login, or set MOTTY_DEPLOY_TOKEN for CI.\n',
+    'Run bun motty login, or set MOTTY_DEPLOY_TOKEN for CI.\n',
   ]);
   expect(uploads).toEqual([]);
 });
@@ -193,8 +193,8 @@ test('with no token in the environment the saved sign-in deploys', async () => {
 });
 
 test.each([
-  ['deploy_token_revoked', '\nRun motty login to sign in again.'],
-  ['deploy_token_unknown', '\nRun motty login to sign in again.'],
+  ['deploy_token_revoked', '\nRun bun motty login to sign in again.'],
+  ['deploy_token_unknown', '\nRun bun motty login to sign in again.'],
   ['bundle_too_large', ''],
 ])(
   'a saved token refused with %s is told with the Hub message and code, and a hint to sign in again only when the token is dead',

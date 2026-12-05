@@ -3,7 +3,11 @@ import { hostname } from 'node:os';
 import { parseArgs } from 'node:util';
 import { openBrowser } from './browser.ts';
 import { build } from './build.ts';
-import { credentialsFile, readCredentials } from './credentials.ts';
+import {
+  credentialsFile,
+  machineName,
+  readCredentials,
+} from './credentials.ts';
 import { deploy, packageName } from './deploy.ts';
 import { Refused } from './hub.ts';
 import { init } from './init.ts';
@@ -108,7 +112,9 @@ async function main([command, ...args]: string[]): Promise<void> {
         : await readCredentials(credentials);
       const token = MOTTY_DEPLOY_TOKEN || saved?.token;
       if (!token) {
-        throw new Error('Run motty login, or set MOTTY_DEPLOY_TOKEN for CI.');
+        throw new Error(
+          'Run bun motty login, or set MOTTY_DEPLOY_TOKEN for CI.',
+        );
       }
       if (values.build) await build('src/motty.ts');
       try {
@@ -121,7 +127,7 @@ async function main([command, ...args]: string[]): Promise<void> {
             error.code === 'deploy_token_unknown')
         ) {
           throw new Error(
-            `${error.message}\nRun motty login to sign in again.`,
+            `${error.message}\nRun bun motty login to sign in again.`,
           );
         }
         throw error;
@@ -143,7 +149,7 @@ async function main([command, ...args]: string[]): Promise<void> {
       return command === 'login'
         ? login({
             app,
-            machine: hostname(),
+            machine: await machineName(hostname(), credentials),
             file: credentials,
             open: openBrowser,
             sleep: Bun.sleep,

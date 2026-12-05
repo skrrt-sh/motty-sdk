@@ -47,7 +47,7 @@ function revoked(body: unknown) {
   return undefined;
 }
 
-const expired = 'The code expired. Run motty login again.';
+const expired = 'The code expired. Run bun motty login again.';
 
 export async function login(options: {
   app: string;
