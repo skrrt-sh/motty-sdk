@@ -12,6 +12,8 @@ export function starter(name: string, version: string) {
           test: 'bun test',
           build: 'motty build',
           deploy: 'motty deploy',
+          login: 'motty login',
+          logout: 'motty logout',
         },
         dependencies: {
           '@mottyjs/adapters': version,
@@ -112,11 +114,11 @@ http://127.0.0.1:3000 over the Chat Completions, Responses and Messages APIs.
 ## Deploy it to the Hub
 
 \`\`\`sh
-bunx motty login
+bun run login
 bun run deploy
 \`\`\`
 
-\`motty login\` signs you in in the browser and keeps a deploy token on this machine. For CI
+\`bun run login\` signs you in in the browser and keeps a deploy token on this machine. For CI
 set \`MOTTY_DEPLOY_TOKEN\` to a token from https://motty.sh/deploy-tokens instead.
 
 The first deploy makes a draft. Write its listing, set a markup and list it at

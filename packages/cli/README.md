@@ -7,7 +7,7 @@ to the [Hub](https://motty.sh). It runs on Bun.
 bunx @mottyjs/cli init my-motty
 cd my-motty
 bun install
-bunx motty login
+bun run login
 bun run deploy
 ```
 
@@ -25,7 +25,7 @@ bun run deploy
 
 A deploy takes its token from `MOTTY_DEPLOY_TOKEN` when it is set, else from `motty login`, and
 never from a flag. Bun reads `MOTTY_DEPLOY_TOKEN` from `.env` too. On your own machine run
-`bunx motty login` once. For CI set `MOTTY_DEPLOY_TOKEN` to a token from
+`bun run login` once in the project. The starter's `login` and `logout` scripts run these commands. For CI set `MOTTY_DEPLOY_TOKEN` to a token from
 [motty.sh/deploy-tokens](https://motty.sh/deploy-tokens). The Hub is `https://motty.sh`, or
 `MOTTY_APP_ORIGIN`, or `--app`, and its API `https://api.motty.sh`, or `MOTTY_API_ORIGIN`, or
 `--api`.
