@@ -1,6 +1,6 @@
 {
   "name": "@mottyjs/cli",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "The motty command: creates a motty, builds its bundle and deploys it to the Motty Hub.",
   "keywords": [
     "motty",
